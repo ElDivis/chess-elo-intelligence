@@ -1,0 +1,43 @@
+name: CEI Full Research Archive
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/**'
+      - 'requirements-research.txt'
+      - '.github/workflows/full-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: python -m pip install -r requirements-research.txt
+      - name: Verify ranking and SQL on synthetic data
+        run: python -m research.smoke
+      - uses: actions/cache@v4
+        with:
+          path: research-data/raw
+          key: cei-raw-e1119655-nov2026-v1
+      - name: Download full archive and verify hashes
+        run: python -m research.archive
+      - name: Build all-period top 1000 and rank indices
+        run: python -m research.build_top
+      - name: Smoke query over all source records
+        run: |
+          python -m research.query --sql "SELECT count(*) AS source_rows, count(DISTINCT list_date) AS periods FROM ratings_raw" --output build/research/query-check.csv
+          cat build/research/query-check.csv
+      - name: Upload aggregate research reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cei-full-research-audit
+          path: build/research/
+          retention-days: 30
