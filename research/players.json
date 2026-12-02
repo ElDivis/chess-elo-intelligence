@@ -1,0 +1,19 @@
+[
+  {
+    "id": 2200015,
+    "name": "Miguel Illescas",
+    "birth_date": "1965-12-03",
+    "historical_name": "illescas cordoba miguel",
+    "historical_fed": "ESP",
+    "historical_id": 15660,
+    "historical_id_period": "1990-01",
+    "historical_until": "1990-01",
+    "identity_source": "https://www.olimpbase.org/Elo/player/I/Illescas%20Cordoba%2C%20Miguel.html"
+  },
+  {
+    "id": 2205530,
+    "name": "Francisco Vallejo",
+    "birth_date": "1982-08-21",
+    "identity_source": "https://olimpbase.org/~n-kankou/Elo/player/V/Vallejo%20Pons%2C%20Francisco.html"
+  }
+]

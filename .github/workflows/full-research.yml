@@ -21,7 +21,9 @@ jobs:
       - name: Install research dependencies
         run: python -m pip install -r requirements-research.txt
       - name: Verify ranking and SQL on synthetic data
-        run: python -m research.smoke
+        run: |
+          python -m research.smoke
+          python -m unittest research.test_players -v
       - uses: actions/cache/restore@v5
         id: raw-cache
         with:
@@ -43,6 +45,8 @@ jobs:
           cat build/research/query-check.csv
       - name: Research pilot and annual consistency check
         run: python -m research.pilot
+      - name: Player Intelligence pilot comparison
+        run: python -m research.player_intelligence
       - name: Upload aggregate research reports
         if: always()
         uses: actions/upload-artifact@v6
