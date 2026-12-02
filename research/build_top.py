@@ -18,16 +18,16 @@ WITH raw AS (
                 WHEN nn<>'' THEN 'name:'||length(nn)::VARCHAR||':'||nn||':'||nf
                 ELSE NULL END AS candidate_id
  FROM raw
-), overlaps AS (
+), identity_overlaps AS (
  SELECT list_date, nn, nf
  FROM keyed WHERE nn<>'' GROUP BY ALL
  HAVING count(DISTINCT candidate_id)>1 AND count(*) FILTER(WHERE fide_id IS NULL OR fide_id<=0)>0
 ), marked AS (
  SELECT k.*, o.nn IS NOT NULL AS ambiguous
- FROM keyed k LEFT JOIN overlaps o USING(list_date,nn,nf)
+ FROM keyed k LEFT JOIN identity_overlaps o USING(list_date,nn,nf)
 ), grouped AS (
  SELECT list_date, candidate_id, min(rating) AS lo, max(rating) AS hi,
-        bool_or(ambiguous) AS overlap, count(*) AS source_count,
+        bool_or(ambiguous) AS identity_overlap, count(*) AS source_count,
         count(DISTINCT CASE WHEN nn<>'' THEN nn END) AS names,
         first(fide_id ORDER BY line_no NULLS LAST, name, fed, flag) AS fide_id,
         first(name ORDER BY line_no NULLS LAST, name, fed, flag) AS name,
@@ -43,11 +43,11 @@ WITH raw AS (
  SELECT *, row_number() OVER(PARTITION BY list_date ORDER BY hi DESC, candidate_id) AS ordinal,
         rank() OVER(PARTITION BY list_date ORDER BY hi DESC) AS tied_rank,
         count(*) OVER(PARTITION BY list_date) AS eligible
- FROM grouped WHERE candidate_id IS NOT NULL AND lo=hi AND NOT overlap
+ FROM grouped WHERE candidate_id IS NOT NULL AND lo=hi AND NOT identity_overlap
 ), problems AS (
  SELECT list_date, max(hi) AS max_conflict_rating,
         count(*) AS conflict_groups
- FROM grouped WHERE candidate_id IS NULL OR lo<>hi OR overlap GROUP BY list_date
+ FROM grouped WHERE candidate_id IS NULL OR lo<>hi OR identity_overlap GROUP BY list_date
 )
 SELECT g.list_date,g.ordinal,g.tied_rank,g.eligible,g.candidate_id,g.fide_id,g.name,g.fed,g.sex,g.title,
        g.hi AS rating,g.birth_year,g.birth_date,g.flag,g.flag_variants,g.source_count,g.names,
