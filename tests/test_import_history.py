@@ -31,3 +31,15 @@ class TestImport(unittest.TestCase):
         rows = [{"period":"1971-07","all_listed":{"index":"2500"}},
                 {"period":"2026-01","all_listed":{"index":"2670"},"active_only":{"index":"2660"}}]
         self.assertEqual(summarize(rows)["periods"][0]["all_listed"]["correction_to_2026_01"],"170")
+
+    def test_null_flag_sensitivity(self):
+        rows = [tuple(list(r[:5])+[None, r[6]]) for r in sample()]
+        first = list(rows[0]); first[5] = "i"; rows[0] = tuple(first)
+        result = inspect_rows(rows, "2026-01")
+        self.assertNotIn("index", result["active_only"])
+        self.assertEqual(result["not_flagged_inactive"]["anchors"][5], 2795)
+        self.assertIn("5-30", result["all_listed"]["subindices"])
+
+    def test_no_inactivity_encoding(self):
+        self.assertEqual(inspect_rows(sample(), "2026-01")["not_flagged_inactive"]["status"],
+                         "inactivity_encoding_not_established")

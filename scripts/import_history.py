@@ -16,7 +16,7 @@ from engine import anchors_from_ratings, index, load_anchors
 
 MAX_ZIP = 100 * 1024**2
 MAX_DB = 768 * 1024**2
-ACTIVITY_START = "1992-07"
+ACTIVITY_START = "1999-07"  # OlimpBase warns that earlier activity flags are unavailable
 
 
 def norm(value):
@@ -63,18 +63,20 @@ def inspect_rows(rows, period):
             key = ("name_fed", *pair)
         if pair[0]:
             identity_pairs[pair].add(key)
-        groups[key].append((rating, flag_state(flag, period)))
+        groups[key].append((rating, flag_state(flag, period), norm(flag)))
     overlap = set()
     for keys in identity_pairs.values():
         if len(keys) > 1 and any(k[0] == "name_fed" for k in keys):
             overlap.update(keys)
     ratings = []
     active = []
+    not_flagged = []
+    not_flagged_uncertain = []
     conflicts = []
     active_uncertain = []
     provisional_merges = []
     for key, items in groups.items():
-        vals = {r for r, _ in items}
+        vals = {r for r, _, _ in items}
         high = max(vals)
         if len(vals) != 1 or key in overlap or key[0] == "unidentified":
             conflicts.append(high)
@@ -82,7 +84,13 @@ def inspect_rows(rows, period):
         ratings.append(high)
         if key[0] == "name_fed" and len(items) > 1:
             provisional_merges.append(high)
-        states = {s for _, s in items}
+        states = {s for _, s, _ in items}
+        raw_flags = {f for _, _, f in items}
+        # Diagnostic only: a NULL may be a blank original field, or missing data.
+        if raw_flags <= {"", "w"}:
+            not_flagged.append(high)
+        elif not raw_flags <= {"i", "wi"}:
+            not_flagged_uncertain.append(high)
         if states == {"active"}:
             active.append(high)
         elif states != {"inactive"}:
@@ -96,9 +104,21 @@ def inspect_rows(rows, period):
         if any(v >= cutoff for v in ambiguous):
             return {"status": "unresolved_elite_identity_or_activity", "players": len(values),
                     "cutoff": cutoff, "conflicts_at_cutoff": sum(v >= cutoff for v in ambiguous)}
+        subindices = {}
+        for label, lo, hi in (("5-30", 5, 30), ("35-60", 35, 60), ("65-100", 65, 100)):
+            segment = [v for k, v in anchors.items() if lo <= k <= hi]
+            subindices[label] = str(sum(map(Decimal, segment))/Decimal(len(segment)))
         return {"status": "provisional", "players": len(values), "index": str(index(anchors)),
-                "anchors": anchors, "name_fed_merges_at_cutoff": sum(v >= cutoff for v in provisional_merges)}
+                "anchors": anchors, "subindices": subindices,
+                "name_fed_merges_at_cutoff": sum(v >= cutoff for v in provisional_merges)}
+    # Require explicit inactivity evidence within the same source, not a calendar assumption alone.
+    observed_inactive = sum(n for f, n in flags.items() if norm(f) in {"i", "wi"})
+    sensitivity = (metric(not_flagged, conflicts + not_flagged_uncertain)
+                   if period >= ACTIVITY_START and observed_inactive
+                   else {"status": "inactivity_encoding_not_established"})
     return {"source_rows": source_rows, "rejected": dict(rejected), "flag_counts": dict(flags),
+            "explicit_inactive_flag_rows": observed_inactive,
+            "not_flagged_inactive": sensitivity,
             "section_counts": dict(sections), "identity_groups": len(groups),
             "duplicate_candidate_rows": sum(len(v)-1 for v in groups.values()),
             "identity_conflicts": len(conflicts),
@@ -154,7 +174,7 @@ def download(url, period, directory):
 
 def summarize(results):
     base = next((r for r in results if r["period"] == "2026-01"), {})
-    for variant in ("all_listed", "active_only"):
+    for variant in ("all_listed", "active_only", "not_flagged_inactive"):
         baseline = base.get(variant, {}).get("index")
         for r in results:
             metric = r.get(variant, {})
@@ -164,7 +184,8 @@ def summarize(results):
             "downloaded": sum("source_rows" in r for r in results),
             "errors": sum("error" in r for r in results),
             "all_listed_indices": sum("index" in r.get("all_listed", {}) for r in results),
-            "active_indices": sum("index" in r.get("active_only", {}) for r in results)}
+            "active_indices": sum("index" in r.get("active_only", {}) for r in results),
+            "not_flagged_indices": sum("index" in r.get("not_flagged_inactive", {}) for r in results)}
 
 
 def main():
@@ -195,6 +216,10 @@ def main():
         print(json.dumps({"period": period, "rows": record.get("source_rows"),
               "all": record.get("all_listed", {}).get("index"),
               "active": record.get("active_only", {}).get("index"),
+              "not_flagged": record.get("not_flagged_inactive", {}).get("index"),
+              "active_status": record.get("active_only", {}).get("status"),
+              "flag_counts": record.get("flag_counts"),
+              "subindices": record.get("all_listed", {}).get("subindices"),
               "error": record.get("error")}), flush=True)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(summarize(results), indent=2)+"\n", encoding="utf-8")
@@ -207,7 +232,7 @@ def main():
         if r["period"] not in fixtures:
             continue
         expected = fixtures[r["period"]]
-        for variant in ("all_listed", "active_only"):
+        for variant in ("all_listed", "active_only", "not_flagged_inactive"):
             actual = r.get(variant, {}).get("anchors", {})
             if actual:
                 checks.append({"period": r["period"], "variant": variant,
