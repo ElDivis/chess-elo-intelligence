@@ -1,0 +1,30 @@
+name: CEI Validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Reference report
+        run: |
+          mkdir -p build
+          python engine.py > build/reference_report.json
+      - name: Discover annual sources
+        run: python scripts/archive_inventory.py
+      - name: Upload research artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cei-audit
+          path: build/
