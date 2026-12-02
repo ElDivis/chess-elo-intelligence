@@ -1,0 +1,344 @@
+{
+  "status": "provisional_not_certified",
+  "population": "all_listed",
+  "baseline": "2026-01",
+  "source_run": "https://github.com/ElDivis/chess-elo-intelligence/actions/runs/46845462191",
+  "periods": [
+    {
+      "period": "1971-07",
+      "index": 2537.25,
+      "correction": 150.9,
+      "source_rows": 592
+    },
+    {
+      "period": "1972-07",
+      "index": 2535.5,
+      "correction": 152.65,
+      "source_rows": 1132
+    },
+    {
+      "period": "1973-07",
+      "index": 2539,
+      "correction": 149.15,
+      "source_rows": 1119
+    },
+    {
+      "period": "1974-05",
+      "index": 2541.75,
+      "correction": 146.4,
+      "source_rows": 1094
+    },
+    {
+      "period": "1975-01",
+      "index": 2539,
+      "correction": 149.15,
+      "source_rows": 1534
+    },
+    {
+      "period": "1976-01",
+      "index": 2536.75,
+      "correction": 151.4,
+      "source_rows": 1658
+    },
+    {
+      "period": "1977-01",
+      "index": 2541.75,
+      "correction": 146.4,
+      "source_rows": 1908
+    },
+    {
+      "period": "1978-01",
+      "index": 2544.25,
+      "correction": 143.9,
+      "source_rows": 2047
+    },
+    {
+      "period": "1979-01",
+      "index": 2543.5,
+      "correction": 144.65,
+      "source_rows": 2445
+    },
+    {
+      "period": "1980-01",
+      "index": 2542.5,
+      "correction": 145.65,
+      "source_rows": 2897
+    },
+    {
+      "period": "1981-01",
+      "index": 2541,
+      "correction": 147.15,
+      "source_rows": 3334
+    },
+    {
+      "period": "1982-01",
+      "index": 2538,
+      "correction": 150.15,
+      "source_rows": 3826
+    },
+    {
+      "period": "1983-01",
+      "index": 2536.5,
+      "correction": 151.65,
+      "source_rows": 4211
+    },
+    {
+      "period": "1984-01",
+      "index": 2537,
+      "correction": 151.15,
+      "source_rows": 4151
+    },
+    {
+      "period": "1985-01",
+      "index": 2542.25,
+      "correction": 145.9,
+      "source_rows": 4673
+    },
+    {
+      "period": "1986-01",
+      "index": 2546.5,
+      "correction": 141.65,
+      "source_rows": 4803
+    },
+    {
+      "period": "1987-01",
+      "index": 2553.25,
+      "correction": 134.9,
+      "source_rows": 5200
+    },
+    {
+      "period": "1988-01",
+      "index": 2561.5,
+      "correction": 126.65,
+      "source_rows": 6041
+    },
+    {
+      "period": "1989-01",
+      "index": 2568.5,
+      "correction": 119.65,
+      "source_rows": 6915
+    },
+    {
+      "period": "1990-01",
+      "index": 2577.5,
+      "correction": 110.65,
+      "source_rows": 9187
+    },
+    {
+      "period": "1991-01",
+      "index": 2587.25,
+      "correction": 100.9,
+      "source_rows": 10132
+    },
+    {
+      "period": "1992-01",
+      "index": 2595.75,
+      "correction": 92.4,
+      "source_rows": 10951
+    },
+    {
+      "period": "1993-01",
+      "index": 2607,
+      "correction": 81.15,
+      "source_rows": 12629
+    },
+    {
+      "period": "1994-01",
+      "index": 2609.25,
+      "correction": 78.9,
+      "source_rows": 14521
+    },
+    {
+      "period": "1995-01",
+      "index": 2615.75,
+      "correction": 72.4,
+      "source_rows": 17010
+    },
+    {
+      "period": "1996-01",
+      "index": 2621.25,
+      "correction": 66.9,
+      "source_rows": 19808
+    },
+    {
+      "period": "1997-01",
+      "index": 2622.75,
+      "correction": 65.4,
+      "source_rows": 22742
+    },
+    {
+      "period": "1998-01",
+      "index": 2628.75,
+      "correction": 59.4,
+      "source_rows": 27111
+    },
+    {
+      "period": "1999-01",
+      "index": 2633.65,
+      "correction": 54.5,
+      "source_rows": 29991
+    },
+    {
+      "period": "2000-01",
+      "index": 2640.1,
+      "correction": 48.05,
+      "source_rows": 33383
+    },
+    {
+      "period": "2001-01",
+      "index": 2645.35,
+      "correction": 42.8,
+      "source_rows": 36978
+    },
+    {
+      "period": "2002-01",
+      "index": 2642.6,
+      "correction": 45.55,
+      "source_rows": 29283
+    },
+    {
+      "period": "2003-01",
+      "index": 2649.05,
+      "correction": 39.1,
+      "source_rows": 45016
+    },
+    {
+      "period": "2004-01",
+      "index": 2653.35,
+      "correction": 34.8,
+      "source_rows": 50458
+    },
+    {
+      "period": "2005-01",
+      "index": 2658.75,
+      "correction": 29.4,
+      "source_rows": 58649
+    },
+    {
+      "period": "2006-01",
+      "index": 2662.8,
+      "correction": 25.35,
+      "source_rows": 67436
+    },
+    {
+      "period": "2007-01",
+      "index": 2667.4,
+      "correction": 20.75,
+      "source_rows": 77056
+    },
+    {
+      "period": "2008-01",
+      "index": 2674,
+      "correction": 14.15,
+      "source_rows": 87075
+    },
+    {
+      "period": "2009-01",
+      "index": 2683,
+      "correction": 5.15,
+      "source_rows": 99232
+    },
+    {
+      "period": "2010-01",
+      "index": 2687.45,
+      "correction": 0.7,
+      "source_rows": 109556
+    },
+    {
+      "period": "2011-01",
+      "index": 2693.95,
+      "correction": -5.8,
+      "source_rows": 122615
+    },
+    {
+      "period": "2012-01",
+      "index": 2700.25,
+      "correction": -12.1,
+      "source_rows": 139007
+    },
+    {
+      "period": "2013-01",
+      "index": 2700.7,
+      "correction": -12.55,
+      "source_rows": 151297
+    },
+    {
+      "period": "2014-01",
+      "index": 2702.2,
+      "correction": -14.05,
+      "source_rows": 171842
+    },
+    {
+      "period": "2015-01",
+      "index": 2701.2,
+      "correction": -13.05,
+      "source_rows": 197568
+    },
+    {
+      "period": "2016-01",
+      "index": 2701.1,
+      "correction": -12.95,
+      "source_rows": 231178
+    },
+    {
+      "period": "2017-01",
+      "index": 2703.75,
+      "correction": -15.6,
+      "source_rows": 265108
+    },
+    {
+      "period": "2018-01",
+      "index": 2703.35,
+      "correction": -15.2,
+      "source_rows": 296050
+    },
+    {
+      "period": "2019-01",
+      "index": 2702.7,
+      "correction": -14.55,
+      "source_rows": 325190
+    },
+    {
+      "period": "2020-01",
+      "index": 2696.95,
+      "correction": -8.8,
+      "source_rows": 354588
+    },
+    {
+      "period": "2021-01",
+      "index": 2697.45,
+      "correction": -9.3,
+      "source_rows": 362902
+    },
+    {
+      "period": "2022-01",
+      "index": 2698,
+      "correction": -9.85,
+      "source_rows": 377518
+    },
+    {
+      "period": "2023-01",
+      "index": 2697.75,
+      "correction": -9.6,
+      "source_rows": 405510
+    },
+    {
+      "period": "2024-01",
+      "index": 2695.45,
+      "correction": -7.3,
+      "source_rows": 440385
+    },
+    {
+      "period": "2025-01",
+      "index": 2692.05,
+      "correction": -3.9,
+      "source_rows": 486934
+    },
+    {
+      "period": "2026-01",
+      "index": 2688.15,
+      "correction": 0,
+      "source_rows": 531422
+    }
+  ]
+}
