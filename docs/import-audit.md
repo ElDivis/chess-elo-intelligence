@@ -1,0 +1,9 @@
+# Historical import — provisional protocol
+
+The importer downloads one independently archived SQLite ZIP per annual target, checks SQLite integrity and publication date, computes local SHA-256 fingerprints, and emits aggregate rank anchors, indexes and diagnostic counts. A computed hash records input identity; it is not independently verified against a publisher manifest yet. No raw databases or individual player records are committed or uploaded as artifacts. Rights and redistribution terms still require review.
+
+Identity candidates: positive FIDE ID where available; otherwise normalized name plus federation within a single period. Multiple same-rating rows may be duplicate sections or distinct people. Name/federation merges affecting the elite are explicitly counted and require source review; no cross-period identity linking is inferred. Conflicting ratings and overlaps between ID-less and ID-bearing groups block a metric when they can affect its top 100.
+
+Two independent populations are reported: all listed rated players and active-only, with separate fixed January 2026 baselines. No active index is produced before July 1992. Unknown or conflicting flags can block active-only estimates near the cutoff. Historical flag interpretation is provisional (especially legacy compound flags). Neither series is certified or silently spliced into the other. See official FIDE download format and OlimpBase historical notes.
+
+The published-list fixtures are compared to extracted anchors; mismatches are diagnostic, not silently overridden. Source completeness, historical women's list conventions, activity rules, source provenance and any identity ambiguities remain to be independently audited before editorial publication. The 56 annual targets are not a complete career peak history.

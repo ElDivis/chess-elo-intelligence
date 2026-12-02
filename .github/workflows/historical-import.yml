@@ -1,0 +1,32 @@
+name: CEI Historical Import
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/import_history.py'
+      - '.github/workflows/historical-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Discover annual sources
+        run: python scripts/archive_inventory.py
+      - name: Import annual candidates
+        run: python scripts/import_history.py
+      - name: Upload aggregate audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cei-historical-audit
+          path: build/
+          retention-days: 30
