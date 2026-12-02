@@ -22,18 +22,27 @@ jobs:
         run: python -m pip install -r requirements-research.txt
       - name: Verify ranking and SQL on synthetic data
         run: python -m research.smoke
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: raw-cache
         with:
           path: research-data/raw
           key: cei-raw-e1119655-nov2026-v1
       - name: Download full archive and verify hashes
         run: python -m research.archive
+      - name: Save verified source cache before ranking
+        if: steps.raw-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: research-data/raw
+          key: cei-raw-e1119655-nov2026-v1
       - name: Build all-period top 1000 and rank indices
         run: python -m research.build_top
       - name: Smoke query over all source records
         run: |
           python -m research.query --sql "SELECT count(*) AS source_rows, count(DISTINCT list_date) AS periods FROM ratings_raw" --output build/research/query-check.csv
           cat build/research/query-check.csv
+      - name: Research pilot and annual consistency check
+        run: python -m research.pilot
       - name: Upload aggregate research reports
         if: always()
         uses: actions/upload-artifact@v4

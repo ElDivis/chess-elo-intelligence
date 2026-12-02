@@ -12,7 +12,7 @@ WITH raw AS (
  SELECT list_date, line_no, fide_id, name, fed, sex, title, rating, birth_year, birth_date, flag, section,
         lower(trim(regexp_replace(coalesce(name,''),'\s+',' ','g'))) AS nn,
         lower(trim(coalesce(fed,''))) AS nf
- FROM read_parquet(?) WHERE rating_type='standard' AND rating>0
+ FROM read_parquet(?) WHERE rating_type='standard' AND rating>0 AND list_date=?
 ), keyed AS (
  SELECT *, CASE WHEN fide_id>0 THEN 'id:'||fide_id::VARCHAR
                 WHEN nn<>'' THEN 'name:'||length(nn)::VARCHAR||':'||nn||':'||nf
@@ -74,24 +74,23 @@ def build(raw, out, report_dir):
     out.mkdir(parents=True,exist_ok=True)
     report_dir.mkdir(parents=True,exist_ok=True)
     conn=duckdb.connect()
-    conn.execute("SET threads=4")
+    conn.execute("SET threads=2")
     conn.execute("SET memory_limit='3GB'")
+    conn.execute("SET preserve_insertion_order=false")
     coverage=[]
     total=0
     for f in manifest["files"]:
         path=raw/f["file"]
-        conn.execute("CREATE OR REPLACE TEMP TABLE top_candidates AS "+SQL,[str(path)])
-        dates=conn.execute("SELECT list_date,count(*),max(eligible), min(rating) FILTER(WHERE ordinal<=1000), max(rating) FILTER(WHERE ordinal=1001),max(max_conflict_rating),max(conflict_groups) FROM top_candidates GROUP BY list_date ORDER BY list_date").fetchall()
-        found={r[0]:r[1:] for r in dates}
-        aa={}
-        for date,rk,rating in conn.execute("SELECT list_date,ordinal,rating FROM top_candidates WHERE ordinal<=1000 AND ordinal%5=0").fetchall():
-            aa.setdefault(date,{})[rk]=rating
         for item in f["lists"]:
             date=item["date"]
-            n,eligible,cutoff,next_rating,conflict,conflicts=found.get(date,(0,0,None,None,None,0))
+            conn.execute("CREATE OR REPLACE TEMP TABLE top_candidates AS "+SQL,[str(path),date])
+            row=conn.execute("SELECT count(*),max(eligible), min(rating) FILTER(WHERE ordinal<=1000), max(rating) FILTER(WHERE ordinal=1001),max(max_conflict_rating),max(conflict_groups) FROM top_candidates").fetchone()
+            n,eligible,cutoff,next_rating,conflict,conflicts=row
+            eligible=eligible or 0
+            conflicts=conflicts or 0
             sc=scope(date)
-            reliable=sc=="candidate_full_unverified" and (conflict is None or cutoff is not None and conflict<cutoff)
-            a=aa.get(date,{})
+            reliable=n>0 and sc=="candidate_full_unverified" and (conflict is None or cutoff is not None and conflict<cutoff)
+            a=dict(conn.execute("SELECT ordinal,rating FROM top_candidates WHERE ordinal<=1000 AND ordinal%5=0").fetchall())
             metrics={label:metric(a,hi,lo,conflict) if sc=="candidate_full_unverified" else None
                      for label,lo,hi in [("cei100",5,100),("rank_105_250",105,250),("rank_255_500",255,500),("rank_505_1000",505,1000),("rank_5_1000",5,1000)]}
             coverage.append({"period":date,"source_rows":item["rows"],"candidate_unique_players":eligible,
@@ -99,9 +98,10 @@ def build(raw, out, report_dir):
                "max_conflict_rating":conflict,"cutoff":cutoff,"tie_at_1000":next_rating is not None and next_rating==cutoff,
                "candidate_rank_usable":reliable,"has_1000":eligible>=1000,**metrics})
             total+=min(n,1000)
-        dest=out/(f["file"].replace(".bin",".parquet"))
-        conn.execute("COPY (SELECT * FROM top_candidates WHERE ordinal<=1000) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)",[str(dest)])
-        print(f"Processed {f['file']}: {sum(min(v[0],1000) for v in found.values())} observations",flush=True)
+            dest=out/(date+".parquet")
+            conn.execute("COPY (SELECT * FROM top_candidates WHERE ordinal<=1000) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)",[str(dest)])
+            conn.execute("DROP TABLE top_candidates")
+            print(f"Processed {date}: {min(n,1000)} observations",flush=True)
     coverage.sort(key=lambda x:x["period"])
     base=next(r for r in coverage if r["period"]=="2026-01")
     for r in coverage:

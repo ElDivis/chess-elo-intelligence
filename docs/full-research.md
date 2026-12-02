@@ -24,3 +24,6 @@ ORDER BY list_date;
 This is an illustrative numeric ID filter, not an asserted player identity. For career analysis first audit identity and list completeness; do not assume same-name observations are one person. Query results can be exported to CSV. No results from source rows should be called a certified historical ranking until audited.
 
 Source: https://github.com/ianrastall/fide-db-archive ; https://chessnerd.net/fide-archive.html ; https://ratings.fide.com/download_lists.phtml .
+
+## Memory-bounded execution
+The top 1000 calculation now filters to one publication period at a time; per-period Parquet extracts replace annual extracts. Run against a clean output directory when upgrading from the old layout. The verified source cache is saved independently before ranking; it can still expire. A pilot report checks the original 56 annual indices against the expanded engine and discovers candidate identity records for Vallejo and Illescas from the full raw archive. Names are discovery candidates only; no career is linked automatically.
